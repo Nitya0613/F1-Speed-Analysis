@@ -53,3 +53,10 @@ data["driver_name"] = data["forename"] + " " + data["surname"]
 
 print("\n---Lap info with drivers---")
 print(data[["driver_name","race_name","lap","milliseconds"]].head())
+
+
+# Find 10 fastest laps
+fastest_lap = data.sort_values("milliseconds")
+
+print("\n---10 Fastest lap---")
+print(fastest_lap[["driver_name","race_name","year","lap","time"]].head(10))
