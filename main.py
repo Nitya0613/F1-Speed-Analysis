@@ -60,3 +60,40 @@ fastest_lap = data.sort_values("milliseconds")
 
 print("\n---10 Fastest lap---")
 print(fastest_lap[["driver_name","race_name","year","lap","time"]].head(10))
+
+# Average speed for Albert Park laps
+albert_park = data[data["circuitId"] == 1].copy()
+
+circuit_length_km = 5.303
+
+# Convert lap time from milliseconds to hours
+albert_park["lap_time_hours"] = (albert_park["milliseconds"] / 1000 / 3600)
+
+# Calculate average speed
+albert_park["average_speed_kmh"] = (circuit_length_km / albert_park["lap_time_hours"])
+
+print("\n--- Albert Park Average Speeds ---")
+print(albert_park[["year", "driver_name", "lap", "time", "average_speed_kmh"]].head())
+
+import matplotlib.pyplot as plt
+
+# Select Vettel's laps from the 2011 Australian Grand Prix
+vettel_laps = albert_park[
+    (albert_park["year"] == 2011) &
+    (albert_park["race_name"] == "Australian Grand Prix") &
+    (albert_park["driver_name"] == "Sebastian Vettel")
+]
+
+# Plot average speed against lap number
+plt.plot(
+    vettel_laps["lap"],
+    vettel_laps["average_speed_kmh"],
+    marker="o"
+    )
+
+plt.title("Sebastian Vettel - Albert Park 2011")
+plt.xlabel("Lap Number")
+plt.ylabel("Average Speed (km/h)")
+plt.grid(True)
+
+plt.show()
