@@ -37,3 +37,19 @@ data = data.merge(circuits_info, on="circuitId", how="left")
 
 print("\n---Connected Data---")
 print(data[["year","race_name","circuit_name","country","lap","milliseconds"]].head())
+
+drivers = pd.read_csv("drivers.csv")
+print("\n---Overview---")
+print(drivers.head())
+print("Columns: ", drivers.columns.tolist())
+
+# Connect driver info and lap info
+drivers_info = drivers[["driverId","forename","surname"]]
+
+data = data.merge(drivers_info, on="driverId", how="left")
+
+#Combine forename and surname
+data["driver_name"] = data["forename"] + " " + data["surname"]
+
+print("\n---Lap info with drivers---")
+print(data[["driver_name","race_name","lap","milliseconds"]].head())
