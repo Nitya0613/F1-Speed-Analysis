@@ -19,3 +19,21 @@ circuits = pd.read_csv("circuits.csv")
 print("\n---Overview of Circuit data---")
 print(circuits.head())
 print("Columns:", circuits.columns.tolist())
+
+# Race details we need
+race_info = races[["raceId","name","year","circuitId"]]
+
+#Rename to Grand Prix Name
+race_info = race_info.rename(columns={"name" : "race_name"})
+
+# Connect lap time with race information
+data = data.merge(race_info, on="raceId", how="left")
+
+# Connect race info and circuit details
+circuits_info = circuits[["circuitId","name","country"]]
+circuits_info = circuits_info.rename(columns={"name" : "circuit_name"})
+
+data = data.merge(circuits_info, on="circuitId", how="left")
+
+print("\n---Connected Data---")
+print(data[["year","race_name","circuit_name","country","lap","milliseconds"]].head())
