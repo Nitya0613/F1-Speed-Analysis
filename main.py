@@ -9,3 +9,13 @@ print("Columns:", data.columns.tolist())
 
 print("Unique Races:", data['raceId'].nunique())
 print("Unique Drivers", data['driverId'].nunique())
+
+races = pd.read_csv("races.csv")
+print("\n---Overview of Race data---")
+print(races.head())
+print("Columns:", races.columns.tolist())
+
+circuits = pd.read_csv("circuits.csv")
+print("\n---Overview of Circuit data---")
+print(circuits.head())
+print("Columns:", circuits.columns.tolist())
