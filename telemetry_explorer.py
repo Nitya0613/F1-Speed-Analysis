@@ -71,3 +71,96 @@ else:
 
     else:
         print("Invalid selection.")
+
+
+# Fetch drivers from the selected session
+
+drivers_url = f"{BASE_URL}/drivers"
+
+drivers_params = {
+    "session_key": session_key
+}
+
+drivers_response = requests.get(
+    drivers_url,
+    params=drivers_params
+)
+
+if drivers_response.status_code == 200:
+
+    drivers = drivers_response.json()
+
+    print("\nDrivers participating in this session:")
+    print("--------------------------------------")
+
+    for driver in drivers:
+        print(
+            "Driver Number:", driver["driver_number"],
+            "| Name:", driver.get("full_name", "Unknown"),
+            "| Team:", driver.get("team_name", "Unknown")
+        )
+
+else:
+    print("Error fetching drivers:", drivers_response.status_code)
+
+
+# Let the user select a driver
+
+if not drivers:
+    print("No driver information found.")
+
+else:
+    driver_number = int(
+        input("\nEnter the driver number you want to analyse: ")
+    )
+
+    selected_driver = next(
+        (
+            driver for driver in drivers
+            if driver["driver_number"] == driver_number
+        ),
+        None
+    )
+
+    if selected_driver is None:
+        print("Invalid driver number.")
+
+    else:
+        print("\nSelected Driver:")
+        print("Name:", selected_driver.get("full_name"))
+        print("Team:", selected_driver.get("team_name"))
+        print("Number:", selected_driver["driver_number"])
+
+
+# Fetch laps completed by the selected driver
+
+laps_url = f"{BASE_URL}/laps"
+
+laps_params = {
+    "session_key": session_key,
+    "driver_number": driver_number
+}
+
+laps_response = requests.get(
+    laps_url,
+    params=laps_params
+)
+
+if laps_response.status_code == 200:
+
+    laps = laps_response.json()
+
+    print("\nLaps completed by the driver:")
+    print("-----------------------------")
+
+    for lap in laps:
+        print(
+            "Lap:", lap["lap_number"],
+            "| Duration:", lap.get("lap_duration"),
+            "| Sector 1:", lap.get("duration_sector_1"),
+            "| Sector 2:", lap.get("duration_sector_2"),
+            "| Sector 3:", lap.get("duration_sector_3")
+        )
+
+else:
+    print("Error fetching lap data:", laps_response.status_code)
