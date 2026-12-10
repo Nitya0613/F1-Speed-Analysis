@@ -164,3 +164,40 @@ if laps_response.status_code == 200:
 
 else:
     print("Error fetching lap data:", laps_response.status_code)
+
+
+
+# Let the user select a lap
+
+if not laps:
+    print("No lap data found for this driver.")
+
+else:
+    print("\nChoose a lap to analyse:")
+
+    lap_number = int(input("Enter lap number: "))
+
+    selected_lap = next(
+        (
+            lap for lap in laps
+            if lap["lap_number"] == lap_number
+        ),
+        None
+    )
+
+    if selected_lap is None:
+        print("Invalid lap number.")
+
+    else:
+        print("\nSelected Lap Information")
+        print("------------------------")
+
+        print("Lap Number:", selected_lap["lap_number"])
+        print("Lap Duration:", selected_lap.get("lap_duration"))
+        print("Sector 1:", selected_lap.get("duration_sector_1"))
+        print("Sector 2:", selected_lap.get("duration_sector_2"))
+        print("Sector 3:", selected_lap.get("duration_sector_3"))
+
+        lap_start = selected_lap.get("date_start")
+
+        print("Lap Start Time:", lap_start)
