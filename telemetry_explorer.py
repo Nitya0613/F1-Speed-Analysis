@@ -201,3 +201,135 @@ else:
         lap_start = selected_lap.get("date_start")
 
         print("Lap Start Time:", lap_start)
+
+
+
+
+# Retrieve car telemetry for the selected lap
+
+car_data_url = f"{BASE_URL}/car_data"
+
+# Calculate the approximate start and end times of the lap
+lap_start_time = pd.to_datetime(
+    selected_lap["date_start"],
+    utc=True)
+
+print("\nDEBUG: Selected lap information")
+print("Lap number:", selected_lap["lap_number"])
+print("Lap start:", selected_lap.get("date_start"))
+print("Lap duration:", selected_lap.get("lap_duration"))
+print("Session key:", session_key)
+print("Driver number:", driver_number)
+
+lap_end_time = lap_start_time + pd.to_timedelta(
+    selected_lap["lap_duration"],
+    unit="s"
+)
+
+# Prepare the API filters
+car_params = {
+    "session_key": session_key,
+    "driver_number": driver_number
+}
+
+
+print("\nFetching car telemetry...")
+
+car_response = requests.get(
+    car_data_url,
+    params=car_params,
+    timeout=30
+)
+
+if car_response.status_code == 200:
+
+    telemetry = car_response.json()
+
+    if telemetry:
+        print("\nTelemetry retrieved successfully!")
+        print("Total data points:", len(telemetry))
+
+        
+# Convert telemetry timestamps into datetime objects
+
+df = pd.DataFrame(telemetry)
+
+df["date"] = pd.to_datetime(
+    df["date"],
+    format="mixed",
+    utc=True)
+
+# Filter telemetry using the selected lap's time window
+
+df = df[
+    (df["date"] >= lap_start_time) &
+    (df["date"] <= lap_end_time)
+].copy()
+
+# Sort telemetry chronologically
+
+df = df.sort_values("date").reset_index(drop=True)
+
+print("\nTelemetry for selected lap:")
+print("Lap:", lap_number)
+print("Total data points:", len(df))
+
+print("\nFirst 5 telemetry records:")
+
+print(
+    df[
+        ["date", "speed", "throttle", "brake", "rpm", "n_gear"]
+    ].head()
+)
+
+
+
+# Calculate distance travelled during the lap
+
+# Calculate time difference between consecutive readings
+df["time_diff"] = (
+    df["date"].diff().dt.total_seconds()
+)
+
+# Convert speed from km/h to metres per second
+df["speed_mps"] = df["speed"] / 3.6
+
+# Calculate distance travelled between readings
+df["distance_step"] = (
+    df["speed_mps"] * df["time_diff"]
+)
+
+# Calculate cumulative distance
+df["distance"] = df["distance_step"].fillna(0).cumsum()
+
+print("\nDistance calculation:")
+print(df[["speed", "time_diff", "distance"]].head(10))
+
+print("\nApproximate distance covered:", round(df["distance"].iloc[-1]), "metres")
+
+
+
+
+# Plot speed against distance
+
+plt.figure(figsize=(14, 6))
+
+plt.plot(
+    df["distance"],
+    df["speed"],
+    label=selected_driver.get("full_name", "Selected Driver"),
+    linewidth=1.5)
+
+plt.title(
+    f"{country} GP {year} | "
+    f"Lap {lap_number} | Speed Telemetry")
+
+plt.xlabel("Distance Along Lap (metres)")
+plt.ylabel("Speed (km/h)")
+
+plt.grid(True)
+plt.legend()
+
+plt.tight_layout()
+plt.show()
+
