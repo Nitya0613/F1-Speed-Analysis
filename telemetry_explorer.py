@@ -308,28 +308,60 @@ print(df[["speed", "time_diff", "distance"]].head(10))
 print("\nApproximate distance covered:", round(df["distance"].iloc[-1]), "metres")
 
 
+# Display all three telemetry graphs together
 
+fig, axes = plt.subplots(
+    3, 1,
+    figsize=(14, 12),
+    sharex=True
+)
 
-# Plot speed against distance
+driver_name = selected_driver.get(
+    "full_name", "Selected Driver"
+)
 
-plt.figure(figsize=(14, 6))
-
-plt.plot(
+# Graph 1: Speed
+axes[0].plot(
     df["distance"],
     df["speed"],
-    label=selected_driver.get("full_name", "Selected Driver"),
-    linewidth=1.5)
+    label="Speed",
+    linewidth=1.5
+)
 
-plt.title(
-    f"{country} GP {year} | "
-    f"Lap {lap_number} | Speed Telemetry")
+axes[0].set_ylabel("Speed (km/h)")
+axes[0].set_title(
+    f"{country} GP {year} | Lap {lap_number} | {driver_name}"
+)
+axes[0].grid(True)
+axes[0].legend()
 
-plt.xlabel("Distance Along Lap (metres)")
-plt.ylabel("Speed (km/h)")
+# Graph 2: Throttle
+axes[1].plot(
+    df["distance"],
+    df["throttle"],
+    label="Throttle",
+    linewidth=1.5
+)
 
-plt.grid(True)
-plt.legend()
+axes[1].set_ylabel("Throttle (%)")
+axes[1].set_ylim(0, 105)
+axes[1].grid(True)
+axes[1].legend()
+
+# Graph 3: Brake
+axes[2].plot(
+    df["distance"],
+    df["brake"],
+    label="Brake",
+    linewidth=1.5
+)
+
+axes[2].set_ylabel("Brake (On/Off)")
+axes[2].set_yticks([0, 1])
+axes[2].set_yticklabels(["Not Braking", "Braking"])
+axes[2].set_xlabel("Distance Along Lap (metres)")
+axes[2].grid(True)
+axes[2].legend()
 
 plt.tight_layout()
 plt.show()
-
