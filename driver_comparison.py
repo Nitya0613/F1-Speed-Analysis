@@ -467,3 +467,75 @@ for label, key, unit in metrics:
     )
 
 
+# DRIVER TELEMETRY COMPARISON GRAPHS
+
+fig, axes = plt.subplots(
+    3,
+    1,
+    figsize=(12, 10),
+    sharex=True
+)
+
+# Speed Comparison
+
+axes[0].plot(
+    driver1_lap_df["distance"],
+    driver1_lap_df["speed"],
+    label=selected_driver1.get("full_name")
+)
+
+axes[0].plot(
+    driver2_lap_df["distance"],
+    driver2_lap_df["speed"],
+    label=selected_driver2.get("full_name")
+)
+
+axes[0].set_ylabel("Speed (km/h)")
+axes[0].set_title("Speed Comparison")
+axes[0].legend()
+axes[0].grid(True)
+
+
+# Throttle Comparison
+
+axes[1].plot(
+    driver1_lap_df["distance"],
+    driver1_lap_df["throttle"],
+    label=selected_driver1.get("full_name")
+)
+
+axes[1].plot(
+    driver2_lap_df["distance"],
+    driver2_lap_df["throttle"],
+    label=selected_driver2.get("full_name")
+)
+
+axes[1].set_ylabel("Throttle (%)")
+axes[1].set_title("Throttle Comparison")
+axes[1].legend()
+axes[1].grid(True)
+
+
+# Brake Comparison
+
+axes[2].plot(
+    driver1_lap_df["distance"],
+    driver1_lap_df["brake"],
+    label=selected_driver1.get("full_name")
+)
+
+axes[2].plot(
+    driver2_lap_df["distance"],
+    driver2_lap_df["brake"],
+    label=selected_driver2.get("full_name")
+)
+
+axes[2].set_ylabel("Brake")
+axes[2].set_xlabel("Approximate Distance (metres)")
+axes[2].set_title("Brake Comparison")
+axes[2].legend()
+axes[2].grid(True)
+
+
+plt.tight_layout()
+plt.show()
