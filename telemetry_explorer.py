@@ -284,8 +284,6 @@ print(
 
 
 
-# Calculate distance travelled during the lap
-
 # Calculate time difference between consecutive readings
 df["time_diff"] = (
     df["date"].diff().dt.total_seconds()
@@ -312,8 +310,9 @@ print("\nApproximate distance covered:", round(df["distance"].iloc[-1]), "metres
 
 fig, axes = plt.subplots(
     3, 1,
-    figsize=(14, 12),
-    sharex=True
+    figsize=(14, 13),
+    sharex=True,
+    gridspec_kw={"height_ratios": [2, 1.5, 1]}
 )
 
 driver_name = selected_driver.get(
@@ -356,12 +355,39 @@ axes[2].plot(
     linewidth=1.5
 )
 
-axes[2].set_ylabel("Brake (On/Off)")
+axes[2].set_ylabel("Brake")
 axes[2].set_yticks([0, 1])
-axes[2].set_yticklabels(["Not Braking", "Braking"])
+axes[2].set_yticklabels(["OFF", "ON"])
+axes[2].set_ylim(-0.15, 1.15)
+axes[2].tick_params(axis="y", labelsize=9)
 axes[2].set_xlabel("Distance Along Lap (metres)")
 axes[2].grid(True)
 axes[2].legend()
 
 plt.tight_layout()
 plt.show()
+
+# Calculate maximum speed
+
+max_speed = df["speed"].max()
+avg_speed = df["speed"].mean()
+avg_throttle = df["throttle"].mean()
+braking_events = (
+    (df["brake"] == 1) &
+    (df["brake"].shift(1) == 0)).sum()
+full_throttle_percentage = (
+    (df["throttle"] >= 99).mean() * 100)
+distance_covered = df["distance"].iloc[-1]
+
+print("\nDRIVER PERFORMANCE SUMMARY")
+print("---------------------------")
+print("Driver:", driver_name)
+print("Maximum Speed:", round(max_speed, 2), "km/h")
+print("Average Speed:", round(avg_speed, 2), "km/h")
+print("Average Throttle:", round(avg_throttle, 2), "km/h")
+print("Braking Events:", braking_events)
+print(
+    "Full Throttle:",
+    round(full_throttle_percentage, 2),
+    "%")
+print ("Distance Covered:",round(distance_covered, 2),"metres")
