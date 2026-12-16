@@ -51,3 +51,4 @@ plt.gca().invert_yaxis()
 plt.tight_layout()
 plt.savefig("bahrain_points.png")
 print("Graph saved!")
+
